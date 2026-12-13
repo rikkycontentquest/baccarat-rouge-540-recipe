@@ -11,9 +11,10 @@ Run: MAKEFUN_OUTPUT_DIR=out python main.py
 """
 
 import os
+from pathlib import Path
 
 #: Output directory, overridable for local runs and CI checks.
-OUTPUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+OUTPUT_DIR = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
 
 #: Artifact filename and the allowed length window (1-1000 chars).
 ENTRY_FILENAME = "entry.txt"
@@ -40,12 +41,11 @@ def main() -> None:
     """Write entry.txt into OUTPUT_DIR, readable by everyone."""
     if not MIN_CHARS <= len(RECIPE) <= MAX_CHARS:
         raise ValueError(f"entry is {len(RECIPE)} chars, allowed {MIN_CHARS}-{MAX_CHARS}")
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
-    path = os.path.join(OUTPUT_DIR, ENTRY_FILENAME)
-    # newline="\n" pins LF endings so the artifact is byte-identical
-    # on any platform; mode 0o644 makes it world-readable.
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(RECIPE)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    path = OUTPUT_DIR / ENTRY_FILENAME
+    # LF endings pin the artifact byte-identical on any platform;
+    # mode 0o644 makes it world-readable.
+    path.write_bytes(RECIPE.encode("utf-8"))
     os.chmod(path, 0o644)
     print(f"wrote {path} ({len(RECIPE)} chars)")
 
