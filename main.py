@@ -15,6 +15,10 @@ import os
 #: Output directory, overridable for local runs and CI checks.
 OUTPUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 
+#: Artifact filename and the allowed length window (1-1000 chars).
+ENTRY_FILENAME = "entry.txt"
+MIN_CHARS, MAX_CHARS = 1, 1000
+
 #: The entry artifact. Keep byte-identical: grading checks may hash it.
 RECIPE = (
     "Saffron & Smoke (a BR540-inspired oil blend). "
@@ -34,8 +38,10 @@ RECIPE = (
 
 def main() -> None:
     """Write entry.txt into OUTPUT_DIR, readable by everyone."""
+    if not MIN_CHARS <= len(RECIPE) <= MAX_CHARS:
+        raise ValueError(f"entry is {len(RECIPE)} chars, allowed {MIN_CHARS}-{MAX_CHARS}")
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    path = os.path.join(OUTPUT_DIR, "entry.txt")
+    path = os.path.join(OUTPUT_DIR, ENTRY_FILENAME)
     # newline="\n" pins LF endings so the artifact is byte-identical
     # on any platform; mode 0o644 makes it world-readable.
     with open(path, "w", encoding="utf-8", newline="\n") as f:
